@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>한장견적 — 작은 인테리어 업체의 견적서</title>
+<style>
+:root {
+  --종이: #FBFAF7;
+  --바탕: #F1EFEA;
+  --먹: #1F1D1A;
+  --회색글: #55514A;
+  --선: #D6D2C8;
+  --강조: #2F5D50;
+  --강조글: #FFFFFF;
+  --알림바탕: #F6F0DC;
+  --알림글: #5E4A0E;
+  --글꼴: "Noto Sans KR", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+  --숫자글꼴: "IBM Plex Mono", "D2Coding", Consolas, monospace;
+  --둥글기: 4px;
+}
+* { box-sizing: border-box; }
+html, body { overflow-x: clip; }
+body { margin: 0; background: var(--바탕); color: var(--먹); font-family: var(--글꼴); font-size: 17px; line-height: 1.6; }
+.틀 { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+.시안 { background: var(--알림바탕); color: var(--알림글); padding: 8px 0; font-size: 1rem; }
+header { padding: 72px 0 56px; }
+h1 { font-size: 2.5rem; line-height: 1.25; margin: 0 0 16px; max-width: 18ch; overflow-wrap: break-word; min-width: 0; }
+header p { margin: 0 0 28px; max-width: 34em; color: var(--회색글); font-size: 1.125rem; }
+a.단추 { display: inline-block; background: var(--강조); color: var(--강조글); text-decoration: none; padding: 12px 22px; border-radius: var(--둥글기); font-weight: 600; }
+a.단추:focus-visible, a:focus-visible { outline: 3px solid var(--먹); outline-offset: 2px; }
+section { padding: 40px 0; border-top: 1px solid var(--선); }
+h2 { font-size: 1.5rem; margin: 0 0 16px; }
+.나란히 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 40px; align-items: start; }
+ul.목록 { margin: 0; padding-left: 1.2em; }
+ul.목록 li { margin-bottom: 8px; }
+.견본 { background: var(--종이); border: 1px solid var(--선); border-radius: var(--둥글기); padding: 20px; }
+.견본 h3 { text-align: center; font-size: 1.25rem; margin: 0 0 12px; }
+.견본 p { margin: 0 0 12px; font-size: 1rem; }
+table { border-collapse: collapse; width: 100%; }
+td { border-bottom: 1px solid var(--선); padding: 6px 4px; font-size: 1rem; }
+td.숫자 { font-family: var(--숫자글꼴); text-align: right; }
+tr.합 td { font-weight: 700; border-top: 2px solid var(--먹); }
+.값 { font-size: 2rem; font-weight: 700; margin: 0; }
+.값 span { font-family: var(--숫자글꼴); }
+footer { padding: 32px 0 56px; color: var(--회색글); font-size: 1rem; border-top: 1px solid var(--선); }
+@media (max-width: 760px) { .나란히 { grid-template-columns: minmax(0, 1fr); } h1 { font-size: 2rem; } header { padding: 48px 0 40px; } }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+<div class="시안"><div class="틀">⚠미검증 · 출시 전 시안입니다. 이름(가칭)과 문의처는 정해지지 않았습니다.</div></div>
+
+<header class="틀">
+  <h1>내 단가 그대로, 견적서는 한 장에</h1>
+  <p>품명을 고르고 수량만 넣으면 갑지와 내역서가 같이 나옵니다. 보험료, 일반관리비, 이윤, 부가세는 순서대로 기계가 계산합니다.</p>
+  <a class="단추" href="index.html">설치 없이 써 보기</a>
+</header>
+
+<section>
+  <div class="틀 나란히">
+    <div>
+      <h2>엑셀을 고치다 생기는 실수를 막습니다</h2>
+      <ul class="목록">
+        <li>단가장을 한 번 넣어 두면, 품명을 고를 때 단가가 저절로 들어갑니다.</li>
+        <li>수량이 0이거나 단가가 모두 비어 있는 줄이 있으면 견적서를 내지 않습니다.</li>
+        <li>「부자재 일괄」처럼 뭉뚱그린 품명은 나눠 적으라고 알려 줍니다.</li>
+        <li>공종은 실제 발주 순서(철거부터 기성가구까지)로 정렬됩니다.</li>
+        <li>PDF로 저장하거나 엑셀용 파일로 내려받습니다.</li>
+      </ul>
+    </div>
+    <div class="견본" aria-label="견적서 견본">
+      <h3>견 적 서 (견본)</h3>
+      <p>견본 숫자입니다. 요율도 견본으로 넣은 값입니다.</p>
+      <table>
+        <tr><td>재료비</td><td class="숫자">1,861,750</td></tr>
+        <tr><td>노무비</td><td class="숫자">1,189,500</td></tr>
+        <tr><td>경비(보험료 포함)</td><td class="숫자">158,624</td></tr>
+        <tr><td>일반관리비</td><td class="숫자">192,592</td></tr>
+        <tr><td>이윤</td><td class="숫자">231,107</td></tr>
+        <tr><td>공급가액(천 원 미만 버림)</td><td class="숫자">3,633,000</td></tr>
+        <tr><td>부가세</td><td class="숫자">363,300</td></tr>
+        <tr class="합"><td>합계</td><td class="숫자">3,996,300</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="틀 나란히">
+    <div>
+      <h2>단가는 드리지 않습니다</h2>
+      <p>단가와 요율은 모두 업체가 넣습니다. 남의 단가표를 옮겨 담지 않고, 넣은 단가는 쓰는 컴퓨터에만 저장됩니다.</p>
+    </div>
+    <div>
+      <h2>먼저 써 보실 세 곳</h2>
+      <p class="값"><span>처음 3곳 무료</span></p>
+      <p>세 곳이 실제 견적에 써 보신 뒤 값을 정합니다.</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="틀">문의처는 출시 때 정해집니다.</div>
+</footer>
+</body>
+</html>
