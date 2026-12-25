@@ -1,4 +1,4 @@
-// 한장견적(가칭) 계산 엔진 — 화면과 시험이 같이 쓴다. 바깥 연결 없음.
+// 바로견적 계산 엔진 — 화면과 시험이 같이 쓴다. 바깥 연결 없음.
 // 금액은 모두 원 단위 정수. 줄 금액은 원 미만 버림.
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();

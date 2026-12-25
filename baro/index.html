@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>바로견적 — 내 단가로 견적서 한 장</title>
+<style>
+:root {
+  --종이: #FBFAF7;
+  --바탕: #F1EFEA;
+  --먹: #1F1D1A;
+  --회색글: #55514A;
+  --선: #D6D2C8;
+  --강조: #2F5D50;
+  --강조글: #FFFFFF;
+  --경고바탕: #FBEDEA;
+  --경고글: #8A2A1B;
+  --알림바탕: #F6F0DC;
+  --알림글: #5E4A0E;
+  --글꼴: "Noto Sans KR", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+  --숫자글꼴: "IBM Plex Mono", "D2Coding", Consolas, monospace;
+  --둥글기: 4px;
+  --인쇄선: #000000;
+  --인쇄바탕: #FFFFFF;
+}
+* { box-sizing: border-box; }
+html, body { overflow-x: clip; }
+body { margin: 0; background: var(--바탕); color: var(--먹); font-family: var(--글꼴); font-size: 16px; line-height: 1.5; }
+.틀 { max-width: 1240px; margin: 0 auto; padding: 24px 20px 64px; }
+h1 { font-size: 1.75rem; margin: 0 0 4px; overflow-wrap: break-word; min-width: 0; }
+h2 { font-size: 1.125rem; margin: 0 0 12px; }
+p.설명 { margin: 0 0 20px; color: var(--회색글); }
+.칸 { background: var(--종이); border: 1px solid var(--선); border-radius: var(--둥글기); padding: 16px; margin-bottom: 16px; }
+.두칸 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+.입력줄 { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; }
+label { display: block; font-size: 0.875rem; color: var(--회색글); }
+input, select { width: 100%; font: inherit; font-size: 1rem; color: var(--먹); background: var(--종이); border: 1px solid var(--선); border-radius: var(--둥글기); padding: 6px 8px; margin-top: 2px; }
+input.숫자, td.숫자, .숫자 { font-family: var(--숫자글꼴); text-align: right; }
+input:focus-visible, select:focus-visible, button:focus-visible { outline: 3px solid var(--강조); outline-offset: 1px; }
+button { font: inherit; font-size: 1rem; border-radius: var(--둥글기); padding: 8px 14px; cursor: pointer; border: 1px solid var(--강조); background: var(--종이); color: var(--강조); }
+button.주 { background: var(--강조); color: var(--강조글); }
+button.작게 { padding: 4px 8px; font-size: 0.875rem; }
+.단추줄 { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.표틀 { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; }
+th, td { border-bottom: 1px solid var(--선); padding: 4px 6px; text-align: left; font-size: 0.875rem; vertical-align: middle; }
+th { color: var(--회색글); font-weight: 600; white-space: nowrap; }
+#내역 td input, #내역 td select { margin: 0; padding: 4px 6px; font-size: 0.875rem; }
+#내역 .품명칸 { min-width: 160px; }
+#내역 select { min-width: 128px; }
+button { white-space: nowrap; }
+#내역 .짧은칸 { min-width: 70px; }
+#내역 .단가칸 { min-width: 96px; }
+.집계표 td { font-size: 1rem; }
+.집계표 tr.굵게 td { font-weight: 700; border-top: 2px solid var(--먹); }
+.문제 { margin: 0; padding: 0; list-style: none; }
+.문제 li { padding: 6px 10px; border-radius: var(--둥글기); margin-bottom: 6px; font-size: 1rem; }
+.문제 li.막음 { background: var(--경고바탕); color: var(--경고글); }
+.문제 li.알림 { background: var(--알림바탕); color: var(--알림글); }
+.문제 li.좋음 { background: var(--바탕); color: var(--강조); }
+.가칭 { font-size: 0.875rem; color: var(--회색글); margin-top: 24px; }
+#인쇄본 { display: none; }
+#멈춤 { position: fixed; inset: 0; background: var(--바탕); display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 10; }
+#멈춤[hidden] { display: none; }
+#멈춤 div { background: var(--종이); border: 1px solid var(--선); border-radius: var(--둥글기); padding: 24px; max-width: 32em; }
+@media (max-width: 760px) { .두칸 { grid-template-columns: minmax(0, 1fr); } }
+
+/* 인쇄: 편집 화면을 숨기고 갑지·을지만 */
+@media print {
+  #멈춤 { display: none; }
+  @page { size: A4; margin: 14mm; }
+  body { background: var(--인쇄바탕); }
+  .틀 { display: none; }
+  #인쇄본 { display: block; font-size: 10pt; }
+  #인쇄본 h1 { text-align: center; letter-spacing: 0; font-size: 20pt; margin: 0 0 10mm; }
+  #인쇄본 table { margin-bottom: 6mm; }
+  #인쇄본 th, #인쇄본 td { border: 1px solid var(--인쇄선); padding: 3px 5px; font-size: 9pt; }
+  #인쇄본 .금액상자 { border: 2px solid var(--인쇄선); padding: 4mm; margin-bottom: 6mm; font-size: 12pt; }
+  #인쇄본 .새장 { break-before: page; }
+}
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+<div class="틀">
+  <h1>바로견적</h1>
+  <p class="설명">내 단가를 한 번 넣어 두면, 품명과 수량만으로 갑지·을지 견적서가 나옵니다. 넣은 것은 이 컴퓨터에만 저장됩니다.</p>
+
+  <div class="두칸">
+    <section class="칸" aria-labelledby="업체제목">
+      <h2 id="업체제목">우리 업체</h2>
+      <div class="입력줄">
+        <label>상호<input id="상호" autocomplete="organization"></label>
+        <label>대표자<input id="대표자"></label>
+        <label>사업자등록번호<input id="사업자번호" inputmode="numeric"></label>
+        <label>연락처<input id="연락처" inputmode="tel"></label>
+        <label>주소<input id="주소"></label>
+      </div>
+    </section>
+    <section class="칸" aria-labelledby="견적제목">
+      <h2 id="견적제목">이번 견적</h2>
+      <div class="입력줄">
+        <label>공사명<input id="공사명"></label>
+        <label>받는 분<input id="받는분"></label>
+        <label>견적일<input id="견적일" type="date"></label>
+        <label>유효기간(일)<input id="유효기간" class="숫자" inputmode="numeric"></label>
+      </div>
+    </section>
+  </div>
+
+  <section class="칸" aria-labelledby="요율제목">
+    <h2 id="요율제목">요율 (업체가 정합니다 · 빈칸은 0%)</h2>
+    <div class="입력줄">
+      <label>산재보험료 %(노무비 기준)<input id="요율_산재" class="숫자" inputmode="decimal"></label>
+      <label>고용보험료 %(노무비 기준)<input id="요율_고용" class="숫자" inputmode="decimal"></label>
+      <label>일반관리비 %(순공사원가 기준)<input id="요율_일반관리비" class="숫자" inputmode="decimal"></label>
+      <label>이윤 %(노무비+경비+일반관리비 기준)<input id="요율_이윤" class="숫자" inputmode="decimal"></label>
+      <label><input id="천원미만버림" type="checkbox" style="width:auto"> 공급가액 천 원 미만 버림</label>
+    </div>
+  </section>
+
+  <section class="칸" aria-labelledby="내역제목">
+    <h2 id="내역제목">내역</h2>
+    <div class="표틀">
+      <table id="내역">
+        <thead><tr>
+          <th>공종</th><th>품명</th><th>규격</th><th>단위</th><th>수량</th>
+          <th>재료단가</th><th>노무단가</th><th>경비단가</th><th>합계</th><th></th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <datalist id="단가장목록"></datalist>
+    <div class="단추줄">
+      <button type="button" id="줄추가">줄 추가</button>
+      <button type="button" id="단가장저장">이 내역 단가를 단가장에 저장</button>
+      <button type="button" id="견본">견본 견적 불러오기</button>
+    </div>
+  </section>
+
+  <div class="두칸">
+    <section class="칸" aria-labelledby="검사제목">
+      <h2 id="검사제목">내기 전 검사</h2>
+      <ul class="문제" id="문제" aria-live="polite"></ul>
+    </section>
+    <section class="칸" aria-labelledby="집계제목">
+      <h2 id="집계제목">집계</h2>
+      <table class="집계표"><tbody id="집계"></tbody></table>
+    </section>
+  </div>
+
+  <section class="칸" aria-labelledby="내기제목">
+    <h2 id="내기제목">내보내기</h2>
+    <div class="단추줄">
+      <button type="button" class="주" id="인쇄">견적서 인쇄 · PDF로 저장</button>
+      <button type="button" id="CSV">엑셀용 CSV 내려받기</button>
+      <button type="button" id="파일저장">견적 파일 저장</button>
+      <label style="display:inline-block">견적 파일 불러오기<input type="file" id="파일열기" accept=".json,application/json"></label>
+      <button type="button" id="단가장내보내기">단가장 내보내기</button>
+      <label style="display:inline-block">단가장 불러오기<input type="file" id="단가장열기" accept=".json,application/json"></label>
+    </div>
+  </section>
+
+  <p class="가칭">단가·요율은 모두 쓰는 업체가 넣습니다. 이 도구는 단가를 제공하지 않습니다.</p>
+</div>
+
+<div id="인쇄본" aria-hidden="true"></div>
+<div id="멈춤" role="alertdialog" aria-live="assertive"><div><h2>잠시만요</h2><p id="멈춤말">서비스 상태를 확인하고 있습니다.</p></div></div>
+
+<noscript><p style="padding:20px">이 도구는 브라우저의 스크립트를 켜야 계산됩니다.</p></noscript>
+<script src="엔진.js"></script>
+<script src="화면.js"></script>
+</body>
+</html>

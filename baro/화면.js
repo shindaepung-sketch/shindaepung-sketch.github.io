@@ -1,4 +1,4 @@
-// 한장견적 화면. 계산은 전부 엔진.js가 한다. 저장은 이 브라우저(localStorage)에만.
+// 바로견적 화면. 계산은 전부 엔진.js가 한다. 저장은 이 브라우저(localStorage)에만.
 (function () {
   'use strict';
   const E = window.견적엔진;
@@ -120,7 +120,7 @@
 
   function 파일읽기(input, f) {
     const 파일 = input.files[0]; if (!파일) return;
-    파일.text().then(t => { try { f(JSON.parse(t)); } catch (e) { alert('파일을 읽지 못했습니다. 한장견적에서 저장한 파일인지 확인해 주세요.'); } input.value = ''; });
+    파일.text().then(t => { try { f(JSON.parse(t)); } catch (e) { alert('파일을 읽지 못했습니다. 바로견적에서 저장한 파일인지 확인해 주세요.'); } input.value = ''; });
   }
 
   function 인쇄본만들기() {
@@ -162,7 +162,7 @@
   // 켜짐 스위치: 공개 주소의 status.json 이 {"on": true} 일 때만 쓴다. 꺼짐·확인 실패면 멈춤 화면.
   // 적어 둔 내역·단가장은 지우지 않는다(다시 켜면 그대로 보인다).
   const 로컬 = ['localhost', '127.0.0.1'].includes(location.hostname);
-  const 상태주소 = 로컬 ? 'status.json' : 'https://shindaepung-sketch.github.io/hanjang/status.json';
+  const 상태주소 = 로컬 ? 'status.json' : 'https://shindaepung-sketch.github.io/baro/status.json';
   async function 켜짐확인() {
     try {
       const 끊기 = new AbortController(); const 시계 = setTimeout(() => 끊기.abort(), 6000);
