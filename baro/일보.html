@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>바로견적 — 작업일보와 출역 기록</title>
+<style>
+:root {
+  --종이: #FBFAF7;
+  --바탕: #F1EFEA;
+  --먹: #1F1D1A;
+  --회색글: #55514A;
+  --선: #D6D2C8;
+  --강조: #2F5D50;
+  --강조글: #FFFFFF;
+  --경고바탕: #FBEDEA;
+  --경고글: #8A2A1B;
+  --알림바탕: #F6F0DC;
+  --알림글: #5E4A0E;
+  --글꼴: "Noto Sans KR", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+  --숫자글꼴: "IBM Plex Mono", "D2Coding", Consolas, monospace;
+  --둥글기: 4px;
+  --인쇄선: #000000;
+  --인쇄바탕: #FFFFFF;
+}
+* { box-sizing: border-box; }
+html, body { overflow-x: clip; }
+body { margin: 0; background: var(--바탕); color: var(--먹); font-family: var(--글꼴); font-size: 16px; line-height: 1.5; }
+.틀 { max-width: 1240px; margin: 0 auto; padding: 24px 20px 64px; }
+nav.쪽 { display: flex; gap: 16px; margin-bottom: 12px; }
+nav.쪽 a { color: var(--강조); font-size: 1rem; }
+nav.쪽 a[aria-current="page"] { color: var(--먹); font-weight: 700; text-decoration: none; }
+h1 { font-size: 1.75rem; margin: 0 0 4px; overflow-wrap: break-word; min-width: 0; }
+h2 { font-size: 1.125rem; margin: 0 0 12px; }
+h3 { font-size: 1rem; margin: 12px 0 6px; }
+p.설명 { margin: 0 0 20px; color: var(--회색글); }
+.칸 { background: var(--종이); border: 1px solid var(--선); border-radius: var(--둥글기); padding: 16px; margin-bottom: 16px; }
+.두칸 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+.입력줄 { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; }
+label { display: block; font-size: 0.875rem; color: var(--회색글); }
+input, select, textarea { width: 100%; font: inherit; font-size: 1rem; color: var(--먹); background: var(--종이); border: 1px solid var(--선); border-radius: var(--둥글기); padding: 6px 8px; margin-top: 2px; }
+textarea { min-height: 4.5em; resize: vertical; }
+input.숫자, td.숫자, .숫자 { font-family: var(--숫자글꼴); text-align: right; }
+input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible, a:focus-visible { outline: 3px solid var(--강조); outline-offset: 1px; }
+button { font: inherit; font-size: 1rem; border-radius: var(--둥글기); padding: 8px 14px; cursor: pointer; border: 1px solid var(--강조); background: var(--종이); color: var(--강조); white-space: nowrap; }
+button.주 { background: var(--강조); color: var(--강조글); }
+button.작게 { padding: 4px 8px; font-size: 0.875rem; }
+button:disabled { cursor: not-allowed; opacity: 0.6; }
+.단추줄 { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; align-items: end; }
+.글칸 { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin-top: 12px; }
+.표틀 { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; }
+th, td { border-bottom: 1px solid var(--선); padding: 4px 6px; text-align: left; font-size: 1rem; vertical-align: middle; }
+th { color: var(--회색글); font-weight: 600; white-space: nowrap; }
+#출역 td input, #출역 td select { margin: 0; padding: 4px 6px; }
+#출역 .이름칸 { min-width: 140px; }
+#출역 select { min-width: 128px; }
+#출역 .짧은칸 { min-width: 70px; }
+#출역 .일당칸 { min-width: 110px; }
+.집계표 tr.굵게 td { font-weight: 700; border-top: 2px solid var(--먹); }
+.문제 { margin: 0; padding: 0; list-style: none; }
+.문제 li { padding: 6px 10px; border-radius: var(--둥글기); margin-bottom: 6px; font-size: 1rem; }
+.문제 li.막음 { background: var(--경고바탕); color: var(--경고글); }
+.문제 li.알림 { background: var(--알림바탕); color: var(--알림글); }
+.문제 li.좋음 { background: var(--바탕); color: var(--강조); }
+.빈말 { color: var(--회색글); margin: 0; }
+.가칭 { font-size: 0.875rem; color: var(--회색글); margin-top: 24px; }
+#인쇄본 { display: none; }
+#멈춤 { position: fixed; inset: 0; background: var(--바탕); display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 10; }
+#멈춤[hidden] { display: none; }
+#멈춤 div { background: var(--종이); border: 1px solid var(--선); border-radius: var(--둥글기); padding: 24px; max-width: 32em; }
+@media (max-width: 760px) { .두칸 { grid-template-columns: minmax(0, 1fr); } }
+
+/* 인쇄: 편집 화면을 숨기고 그날 작업일보 한 장만 */
+@media print {
+  #멈춤 { display: none; }
+  @page { size: A4; margin: 14mm; }
+  body { background: var(--인쇄바탕); }
+  .틀 { display: none; }
+  #인쇄본 { display: block; font-size: 10pt; }
+  #인쇄본 h1 { text-align: center; font-size: 20pt; margin: 0 0 8mm; }
+  #인쇄본 h2 { font-size: 11pt; margin: 5mm 0 2mm; }
+  #인쇄본 table { margin-bottom: 4mm; }
+  #인쇄본 th, #인쇄본 td { border: 1px solid var(--인쇄선); padding: 3px 5px; font-size: 9pt; }
+  #인쇄본 .글상자 { border: 1px solid var(--인쇄선); padding: 3mm; min-height: 18mm; white-space: pre-wrap; font-size: 10pt; }
+  #인쇄본 .확인칸 td { height: 16mm; width: 50%; vertical-align: top; }
+}
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+<div class="틀">
+  <nav class="쪽" aria-label="화면 바꾸기"><a href="index.html">견적서</a><a href="일보.html" aria-current="page">작업일보</a></nav>
+  <h1>작업일보</h1>
+  <p class="설명">현장마다 그날 한 일과 나온 사람을 적어 두면 하루 인건비와 현장 누계, 한 달 출역 집계가 바로 나옵니다. 넣은 것은 이 컴퓨터에만 저장됩니다.</p>
+
+  <section class="칸" aria-labelledby="현장제목">
+    <h2 id="현장제목">현장</h2>
+    <div class="입력줄">
+      <label>적을 현장<select id="현장고르기"></select></label>
+      <label>날짜<input id="날짜" type="date"></label>
+    </div>
+    <h3>새 현장 추가</h3>
+    <div class="입력줄">
+      <label>현장명<input id="새현장명"></label>
+      <label>시작일<input id="새시작일" type="date"></label>
+    </div>
+    <div class="단추줄"><button type="button" id="현장추가">현장 추가</button></div>
+  </section>
+
+  <p class="빈말 칸" id="현장없음">현장을 먼저 추가해 주세요. 현장명과 시작일만 넣으면 됩니다.</p>
+
+  <div id="일보판">
+    <section class="칸" aria-labelledby="일보제목">
+      <h2 id="일보제목">이날 일보</h2>
+      <div class="입력줄">
+        <label>날씨(골라도 되고 비워도 됩니다)<select id="날씨"></select></label>
+      </div>
+      <div class="글칸">
+        <label>공정과 작업 내용<textarea id="작업내용"></textarea></label>
+      </div>
+      <h3>출역 인원</h3>
+      <div class="표틀">
+        <table id="출역">
+          <thead><tr><th>이름 또는 직종</th><th>공종</th><th>인원</th><th>일당</th><th>금액</th><th></th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="단추줄"><button type="button" id="줄추가">출역 줄 추가</button></div>
+      <div class="글칸">
+        <label>자재 반입 메모<textarea id="자재"></textarea></label>
+        <label>특이사항<textarea id="특이사항"></textarea></label>
+      </div>
+    </section>
+
+    <div class="두칸">
+      <section class="칸" aria-labelledby="검사제목">
+        <h2 id="검사제목">인쇄 전 검사</h2>
+        <ul class="문제" id="문제" aria-live="polite"></ul>
+      </section>
+      <section class="칸" aria-labelledby="합계제목">
+        <h2 id="합계제목">합계</h2>
+        <table class="집계표"><tbody id="합계"></tbody></table>
+      </section>
+    </div>
+
+    <section class="칸" aria-labelledby="월제목">
+      <h2 id="월제목">한 달 출역 집계</h2>
+      <div class="입력줄"><label>볼 달<input id="월" type="month"></label></div>
+      <div class="두칸">
+        <div><h3>공종별</h3><div class="표틀"><table><thead><tr><th>공종</th><th>인원</th><th>금액</th></tr></thead><tbody id="공종별"></tbody></table></div></div>
+        <div><h3>사람별</h3><div class="표틀"><table><thead><tr><th>이름 또는 직종</th><th>나온 날</th><th>인원</th><th>금액</th></tr></thead><tbody id="사람별"></tbody></table></div></div>
+      </div>
+    </section>
+
+    <section class="칸" aria-labelledby="내기제목">
+      <h2 id="내기제목">내보내기</h2>
+      <div class="단추줄">
+        <button type="button" class="주" id="인쇄">이날 작업일보 인쇄하거나 PDF로 저장</button>
+        <button type="button" id="CSV">이 달 출역부 CSV 내려받기</button>
+      </div>
+    </section>
+  </div>
+
+  <section class="칸" aria-labelledby="백업제목">
+    <h2 id="백업제목">백업</h2>
+    <p class="빈말">컴퓨터를 바꾸거나 브라우저 기록을 지우기 전에 백업 파일을 받아 두세요. 불러오면 지금 있는 기록에 합쳐지고, 같은 현장 같은 날은 파일 쪽으로 바뀝니다.</p>
+    <div class="단추줄">
+      <button type="button" id="백업내보내기">작업일보 백업 내려받기</button>
+      <label style="display:inline-block">백업 불러오기<input type="file" id="백업열기" accept=".json,application/json"></label>
+    </div>
+  </section>
+
+  <p class="가칭">일당은 쓰는 업체가 넣습니다. 이 도구는 일당이나 노임 단가를 정해 주지 않습니다.</p>
+</div>
+
+<div id="인쇄본" aria-hidden="true"></div>
+<div id="멈춤" role="alertdialog" aria-live="assertive"><div><h2>잠시만요</h2><p id="멈춤말">서비스 상태를 확인하고 있습니다.</p></div></div>
+
+<noscript><p style="padding:20px">이 도구는 브라우저의 스크립트를 켜야 계산됩니다.</p></noscript>
+<script src="엔진.js"></script>
+<script src="일보엔진.js"></script>
+<script src="일보.js"></script>
+</body>
+</html>
